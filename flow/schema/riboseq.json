@@ -63,12 +63,12 @@
                     "name": "Contaminant sequences FASTA",
                     "type": "data",
                     "pattern": "^\\S+\\.fn?a(sta)?(\\.gz)?$",
-                    "required": true,
+                    "required": false,
                     "execution_output": {
                         "process": null,
                         "pattern": "^(?=\\S*smrna)\\S+\\.fn?a(sta)?(\\.gz)?$"
                     },
-                    "description": "FASTA file to be mapped to before the genome file, containing rRNA, tRNA sequences, snRNAs and other contaminant sequences."
+                    "description": "Contaminant sequences (e.g. rRNA and tRNA). Required unless pre-mapping is skipped."
                 },
                 "star_index": {
                     "name": "STAR Index",
@@ -218,7 +218,7 @@
                 },
                 "expected_length": {
                     "name": "Expected read lengths range",
-                    "description": "Expected read lengths range for quality control plots and P-site identification, using the pattern: minimum:maximum.",
+                    "description": "Read length range for QC and the default for P-site identification, in min:max format.",
                     "type": "string",
                     "default": "26:32"
                 }
@@ -260,21 +260,44 @@
                     "type": "string",
                     "default": "ribowaltz"
                 },
+                "psite_per_sample": {
+                    "name": "Run P-site inference in separate tasks",
+                    "description": "Run one task per sample and merge the offset and coverage tables.",
+                    "type": "boolean",
+                    "default": false
+                },
+                "psite_transcripts": {
+                    "name": "Transcripts for P-site inference",
+                    "description": "Use representative transcripts (representative) or all observed transcripts with an annotated CDS (all_cds).",
+                    "type": "string",
+                    "default": "representative"
+                },
+                "psite_length_range": {
+                    "name": "P-site read length range",
+                    "description": "Optional min:max range for P-site identification. Uses the expected QC read length range if omitted.",
+                    "type": "string"
+                },
+                "periodicity_threshold": {
+                    "name": "Periodicity threshold",
+                    "description": "Minimum periodicity threshold for read length bins to be retained for P-site identification.",
+                    "type": "number",
+                    "default": 50
+                },
                 "exclude_start": {
                     "name": "Number of nucleotides 3' from the start codon to be excluded from CDS P-site coverage",
                     "description": "Specifies the number of nucleotides 3' from the start codon to be excluded from CDS P-site quantification (default 42, i.e. exclude the first 14 codons).",
                     "type": "number",
                     "default": 42
                 },
-                "exclude_stop": {
+                "exclude_end": {
                     "name": "Number of nucleotides 5' from the stop codon to be excluded from CDS P-site coverage",
                     "description": "Specifies the number of nucleotides 5' from the stop codon to be excluded from CDS P-site quantification (default 27, i.e. exclude the last 9 codons).",
                     "type": "number",
                     "default": 27
                 },
-                "genomic_codon_coverage": {
-                    "name": "Generate codon resolution P-site tracks in genomic coordinates.",
-                    "description": "Generate codon resolution P-site tracks in genomic coordinates in BED format.",
+                "genomic_psite_coverage": {
+                    "name": "Generate genomic P-site tracks",
+                    "description": "Generate strand-specific, single-nucleotide P-site tracks in the selected track format and report mapping statistics. Also accepted as --genomic_codon_coverage.",
                     "type": "boolean",
                     "default": false
                 }
@@ -318,14 +341,14 @@
             "advanced" : true,
             "params": {
                 "bin_size": {
-                    "name": "Number of nucleotides specifying bin size",
-                    "description": "Size of the bins, in bases, for the output of the bigwig/bedgraph file.",
+                    "name": "Read coverage bin size",
+                    "description": "Bin size in nucleotides for read coverage tracks. Genomic P-site tracks always use single-nucleotide resolution.",
                     "type": "number",
                     "default": 1
                 },
                 "track_format": {
                     "name": "Format of the coverage tracks",
-                    "description": "Output coverage tracks file type. Either bigwig or bedgraph.",
+                    "description": "Output format for read coverage and genomic P-site tracks. Either bigwig or bedgraph.",
                     "type": "string",
                     "default": "bigwig"
                 }
@@ -364,33 +387,99 @@
             "process": "MERGE_FEATURECOUNTS"
         },
         {
-            "name": "Coverage Tracks",
+            "name": "Read Coverage Tracks",
             "description": "Coverage tracks in bigWig or bedGraph format.",
             "filetype": "bigwig",
             "process": "GET_COVERAGE_TRACKS"
         },
         {
-            "name": "Coverage Tracks",
+            "name": "Read Coverage Tracks",
             "description": "Coverage tracks in bigWig or bedGraph format.",
             "filetype": "bedgraph",
             "process": "GET_COVERAGE_TRACKS"
         },
         {
-            "name": "P-site information",
-            "description": "Per-sample TSV file with P-site information for each read.",
-            "filetype": "psite.tsv.gz",
+            "name": "P-site information and quantification",
+            "description": "Per-read P-site information, P-site offsets, CDS coverage and codon-level quantification tables.",
+            "filetype": "tsv.gz",
             "process": "IDENTIFY_PSITES"
         },
         {
+            "name": "P-site identification diagnostics",
+            "description": "riboWaltz diagnostic plots of P-site offsets, read lengths, metaprofiles and codon usage.",
+            "filetype": "pdf",
+            "process": "IDENTIFY_PSITES"
+        },
+        {
+            "name": "Genomic P-site tracks",
+            "description": "Strand-specific P-site counts at single-nucleotide resolution.",
+            "filetype": "bigWig",
+            "process": "PSITE_BEDGRAPHTOBIGWIG"
+        },
+        {
+            "name": "Genomic P-site tracks",
+            "description": "Strand-specific P-site counts at single-nucleotide resolution.",
+            "filetype": "bedgraph",
+            "process": "PSITE_BEDTOOLS_SORT"
+        },
+        {
+            "name": "P-site mapping statistics",
+            "description": "Per-sample read counts and excluded genomic P-site assignments.",
+            "filetype": "psites.mapping_stats.tsv",
+            "process": "GET_PSITE_TRACKS"
+        },
+        {
+            "name": "Merged P-site tables",
+            "description": "Combined offset and coverage tables from per-sample inference tasks.",
+            "filetype": "tsv.gz",
+            "process": "MERGE_PSITE_TABLES"
+        },
+        {
             "name": "Ribo-seq QC",
-            "description": "Riboseq QC metrics extracted from FASTQ and alignment files. Per-sample and summary PDF files with graphs showing the number of reads, proprtions of pre-mapping and uniquely mapping reads to the genome, coverage of read extremities around start and stop codons, frame, stratified by length, as well as duplication and fraction of reads uniquely mapping to the longest CDS isoform for each gene.",
+            "description": "Per-sample QC plots of read lengths, mapping, duplication, reading frames and read ends around start and stop codons.",
             "filetype": "pdf",
             "process": "RIBOSEQ_QC"
         },
         {
+            "name": "Ribo-seq QC tables",
+            "description": "Per-sample frame counts and distances from start and stop codons by read length.",
+            "filetype": "qc.tsv.gz",
+            "process": "RIBOSEQ_QC"
+        },
+        {
+            "name": "Ribo-seq QC summary",
+            "description": "Combined QC plots, including frame percentages and ratios for the expected range and selected read lengths.",
+            "filetype": "pdf",
+            "process": "SUMMARISE_RIBOSEQ_QC"
+        },
+        {
+            "name": "Ribo-seq QC summary",
+            "description": "Combined sample metrics, including frame percentages and ratios for selected read lengths.",
+            "filetype": "tsv.gz",
+            "process": "SUMMARISE_RIBOSEQ_QC"
+        },
+        {
+            "name": "RUST QC plots",
+            "description": "Diagnostic plots of codon-associated biases in ribosome profiling data.",
+            "filetype": "pdf",
+            "process": "RUST_QC"
+        },
+        {
+            "name": "RUST QC tables",
+            "description": "Per-sample codon bias profiles and supporting CDS P-site counts by read length.",
+            "filetype": "tsv",
+            "process": "RUST_QC"
+        },
+        {
             "name": "Quality control report",
-            "description": "MultiQC report of read and alignment quality control metrics.",
+            "description": "MultiQC report with read and alignment QC, riboWaltz diagnostics, RUST profiles and software versions.",
             "filetype": "html",
+            "process": "MULTIQC"
+        },
+        {
+            "name": "Software versions",
+            "description": "Software versions grouped by pipeline process.",
+            "filetype": "software_versions.yml",
             "process": "MULTIQC"
         }
     ]
