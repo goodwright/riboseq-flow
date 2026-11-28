@@ -22,6 +22,7 @@ process GENE_COUNTS_FEATURECOUNTS {
     output:
     tuple val(sample_id), path("*.featureCounts.txt"), emit: counts
     tuple val(sample_id), path("*.featureCounts.txt.summary"), emit: summary
+    path("versions.yml"), emit: versions
 
     script:
 
@@ -45,6 +46,11 @@ process GENE_COUNTS_FEATURECOUNTS {
         """
         featureCounts -a $gtf -s $strandedness -t $feature -T ${task.cpus} -o ${sample_id}.featureCounts.txt $bam
 
+        cat <<-END_VERSIONS > versions.yml
+        "${task.process}":
+            featureCounts: \$(featureCounts -v 2>&1 | sed -n 's/^featureCounts v//p')
+        END_VERSIONS
+
         """
 
 }
@@ -54,8 +60,7 @@ process MERGE_FEATURECOUNTS {
 
     label 'process_single'
 
-    // conda '/camp/lab/ulej/home/users/luscomben/users/iosubi/projects/riboseq_nf/riboseq/env.yml'
-    container 'docker.io/iraiosub/nf-riboseq-qc:latest'
+    container 'docker.io/iraiosub/nf-riboseq-qc@sha256:719e18799ff01b3071cb2187fcae78efaafe53faa604ca4a0bf224663f0cefba'
 
     publishDir "${params.outdir}/featurecounts", pattern: "*.featureCounts.tsv.gz", mode: 'copy', overwrite: true
 
@@ -64,6 +69,7 @@ process MERGE_FEATURECOUNTS {
 
     output:
     path("merged.featureCounts.tsv.gz"), emit: counts
+    path("versions.yml"), emit: versions
 
     script:
 
@@ -71,6 +77,7 @@ process MERGE_FEATURECOUNTS {
         INPUT=`echo $featurecounts_tables | sed 's/ /,/g'`
 
         get_featurecounts_tables.R -i \$INPUT
+        software_versions.R "${task.process}" tidyverse data.table optparse dplyr purrr
         """
 
 
