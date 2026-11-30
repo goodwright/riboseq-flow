@@ -79,7 +79,29 @@
                         "process": "STAR_GENOMEGENERATE",
                         "pattern": ""
                     },
-                    "description": "A genome index built with STAR."
+                    "description": "A genome index built with STAR. If omitted, the index is built during the run."
+                },
+                "transcript_info": {
+                    "name": "Transcript info table",
+                    "type": "data",
+                    "pattern": "^\\S+\\.tsv$",
+                    "required": false,
+                    "execution_output": {
+                        "process": "GET_TRANSCRIPT_INFO",
+                        "pattern": "\\.transcript_info\\.tsv$"
+                    },
+                    "description": "A table of the representative (longest CDS) transcript for each gene, with CDS and UTR lengths. If omitted, it is built from the GTF during the run. If provided, the transcript FASTA must be provided too."
+                },
+                "transcript_fasta": {
+                    "name": "Transcript FASTA",
+                    "type": "data",
+                    "pattern": "^\\S+\\.fn?a(sta)?(\\.gz)?$",
+                    "required": false,
+                    "execution_output": {
+                        "process": "GET_TRANSCRIPT_FASTA",
+                        "pattern": "_transcripts\\.fa$"
+                    },
+                    "description": "Sequences of the transcripts in the transcript info table, used for P-site identification. Only used when the transcript info table is provided."
                 }
             }
         },
