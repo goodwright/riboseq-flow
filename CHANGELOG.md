@@ -6,6 +6,62 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
+## [v1.4.0] - 2026-11-25
+### Added
+- `--psite_length_range` for P-site length filtering independently of read QC.
+- `--psite_per_sample` for separate inference tasks, sample-specific diagnostics and merged offset/coverage tables.
+- `--psite_transcripts all_cds` for transcripts present in the transcriptome BAM with an annotated CDS; representative selection remains the default.
+- Strand-specific genomic P-site BigWig/bedGraph tracks and mapping statistics via `--genomic_psite_coverage` (alias: `--genomic_codon_coverage`), counting each unambiguous read once.
+- riboWaltz MultiQC diagnostics: region/frame distributions, start/stop profiles and retained read lengths.
+- RUST-inspired MultiQC heatmaps and most frequent/periodic length profiles, displaying lengths with at least 1,000 CDS P-sites. Full profiles and support tables are exported as TSVs.
+- QC for the most periodic expected read length, a selected-length table, warnings for most abundant lengths outside the expected range, and a read 5' end profile around stop codons.
+- Software versions grouped by process in the dedicated MultiQC section and `pipeline_info/software_versions.yml`.
+
+### Changed
+- Expanded the QC summary PDF with dominant-frame percentages and frame ratios for the expected range and selected lengths.
+- Revised CPU/memory requests and reduced memory use in RUST and genomic P-site conversion.
+
+### Fixed
+- Safely quoted UMI patterns, Cutadapt adapter settings and the P-site inference script path to prevent shell-parsing errors.
+
+---
+## [v1.3.0] - 2026-11-23
+### Added
+- Added frame distributions and dominant-frame percentages for the most abundant useful read length.
+- Added dominant / least abundant frame ratios for the expected read length range and the most abundant useful read length.
+- Exported frame counts by read length and distances from start and stop codons in `riboseq_qc/qc_tables`, and combined QC metrics in `qc_summary.tsv.gz`.
+
+### Changed
+- Updated project licensing to MIT.
+- Clarified the MultiQC frame plot title to identify the expected read length range.
+
+### Fixed
+- Filled missing UTR counts with zero so the MultiQC Region section remains a stacked bar chart, defaulting to percentages that sum to 100% per sample.
+
+---
+## [v1.2.3] - 2026-05-25
+### Changed
+- Pinned custom Docker container images to immutable SHA digests for reproducible execution.
+- Updated Singularity pre-download instructions to use digest-pinned container references.
+- Refined README wording for the "Why use riboseq-flow" section.
+
+### Fixed
+- Fixed `--skip_premap` runs so `--contaminants_fasta` is not required or checked when premapping is disabled.
+- Replaced non-idiomatic bitwise `&` with logical `&&` in the `RUST_QC` skip condition.
+- Pinned the GitHub Actions CI Nextflow version to `25.10.0`.
+
+---
+## [v1.2.2] - 2026-03-28
+### Added
+- Added .devcontainer for GitHub Codespaces support.
+
+---
+
+## [v1.2.1] - 2025-12-15
+### Fixed
+- Added `first()` to ensure the GTF channel can be reused for multiple samples for gene-level quantification with featureCounts (closes #89).
+
+---
 
 ## [v1.2.0] - 2025-11-23
 ### Added
@@ -19,7 +75,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Added `base.config` for resource management.
 
 ### Changed
-- Updated workflow metadata, licensing to GPL-3.0.
+- Updated workflow metadata and licensing.
 - Added MultiQC configuration file as an input to the `MULTIQC` process, closes [#98](https://github.com/iraiosub/riboseq-flow/issues/98).
 - Cap resources for profile `test` testing and override base profile labels.
 - Added one more sample in the samplesheet for for profile `test` testing.
@@ -82,7 +138,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - The first main release of **riboseq-flow**.
 
-
+[v1.4.0]: https://github.com/iraiosub/riboseq-flow/releases/tag/v1.4.0
+[v1.3.0]: https://github.com/iraiosub/riboseq-flow/releases/tag/v1.3.0
+[v1.2.3]: https://github.com/iraiosub/riboseq-flow/releases/tag/v1.2.3
+[v1.2.2]: https://github.com/iraiosub/riboseq-flow/releases/tag/v1.2.2
+[v1.2.1]: https://github.com/iraiosub/riboseq-flow/releases/tag/v1.2.1
 [v1.2.0]: https://github.com/iraiosub/riboseq-flow/releases/tag/v1.2.0
 [v1.1.1]: https://github.com/iraiosub/riboseq-flow/releases/tag/v1.1.1
 [v1.1.0]: https://github.com/iraiosub/riboseq-flow/releases/tag/v1.1.0
