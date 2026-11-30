@@ -81,6 +81,28 @@
                     },
                     "description": "A genome index built with STAR. If omitted, the index is built during the run."
                 },
+                "bowtie2_index": {
+                    "name": "Contaminants Bowtie2 Index",
+                    "type": "data",
+                    "pattern": "",
+                    "required": false,
+                    "execution_output": {
+                        "process": "BOWTIE2_BUILD",
+                        "pattern": "^bowtie2$"
+                    },
+                    "description": "A directory holding the Bowtie2 index of the contaminant sequences. If omitted, the index is built during the run."
+                },
+                "fai": {
+                    "name": "Genome FASTA index",
+                    "type": "data",
+                    "pattern": "^\\S+\\.fai$",
+                    "required": false,
+                    "execution_output": {
+                        "process": "SAMTOOLS_FAIDX",
+                        "pattern": "\\.fai$"
+                    },
+                    "description": "The samtools index (.fai) of the genome FASTA. If omitted, it is built during the run."
+                },
                 "transcript_info": {
                     "name": "Transcript info table",
                     "type": "data",

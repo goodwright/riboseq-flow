@@ -42,9 +42,9 @@
         },
         {
             "name": "Bowtie Index",
-            "description": "A genome index which Bowtie can align reads to.",
+            "description": "A contaminants index which Bowtie can align reads to.",
             "process": "BOWTIE2_BUILD",
-            "filetype": "\\.bt2"
+            "filetype": ""
         },
         {
             "name": "Faidx Index",
