@@ -183,13 +183,6 @@ exclude_samples <- function(sample_name, df_list) {
 }
 
 
-stop_quietly <- function() {
-  opt <- options(show.error.messages = FALSE)
-  on.exit(options(opt))
-  stop()
-}
-
-
 # =========
 # Load data and prepare annotation
 # =========
@@ -304,9 +297,7 @@ filtered.ls <- filtered.ls[!names(filtered.ls) %in% exclude.ls]
 if (length(filtered.ls) == 0) {
 
   message("No sample has reads passing filters for P-site identification. Stopping analysis.")
-  # An empty per-sample job is skipped, as when other samples survive a combined run.
-  if (per_sample) quit(save = "no", status = 0)
-  stop_quietly()
+  quit(save = "no", status = 0)
 }
 
 
