@@ -177,17 +177,23 @@ The pipeline supports UMI-based deduplication. If UMIs were used, you must expli
 - `--skip_umi_extract` skips UMI extraction from the read in case UMIs have been moved to the headers in advance or if UMIs were not used
 - `--umi_extract_method` specify method to extract the UMI barcode (options: `string` (default) or `regex`)
 - `--umi_pattern` specifies the UMI barcode pattern,  e.g. 'NNNNN' indicates that the first 5 nucleotides of the read are from the UMI.
+- `--cutadapt_first` trims adapters and low quality bases before UMI extraction, instead of after. By default, not enabled. Use for UMIs at the 3' end of the read, or split between both ends (see below).
 - `--umi_separator` specifies the UMI barcode separator (default: `_`; use `rbc:` if Ultraplex was used for demultiplexing)
+
+**UMIs at the 3' end of the read:** by default UMIs are extracted from the raw reads, where a 3' UMI is followed by the 3' adapter. The pattern then has to match the adapter itself (e.g. `(?P<umi_1>.{4})(?P<discard_1>TGGAATTCTC.*)$`), and reads with a sequencing error in the adapter, or with only a few bases of it, do not match and are discarded. With `--cutadapt_first`, `cutadapt` removes the adapter first, tolerating errors and partial adapters, and the pattern is anchored to the end of the trimmed read instead (e.g. `--umi_extract_method regex --umi_pattern '^(?P<umi_1>.{4}).*?(?P<umi_2>.{4})$'` for 4 nt UMIs at both ends). Bases are still cut from read ends (`--cut_end`) and reads filtered on length after UMI extraction, as in the default order. In a read where no adapter was found, the last bases of the read are taken as the 3' UMI, although they may not be the UMI: add `--discard_untrimmed` to discard such reads.
 
 #### Read trimming and filtering options
 
 Read trimming steps are executed in the following order: (i) adaptors and low quality bases are trimmed, (ii) bases that need to be removed from read extremities are removed (e.g. non-templated bases, if applicable) and (iii) reads shorter than a minimum length are filtered out. 
+
+UMIs are extracted before step (i) by default, or between steps (i) and (ii) with `--cutadapt_first`.
 
 - `--skip_trimming` skip the adapter and quality trimming and length filtering step
 - `--save_trimmed` save the final and intermediate FASTQ files produced during the trimming steps. By default, not enabled.
 - `--adapter_threeprime` sequence of 3' adapter (equivalent to `-a` in `cutadapt`)
 - `--adapter_fiveprime` sequence of 5' adapter (equivalent to `-g` in `cutadapt`)
 - `--times_trimmed` number of times a read will be adaptor trimmed (default: `1`)
+- `--discard_untrimmed` discard reads in which no adapter was found (equivalent to `--discard-untrimmed` in `cutadapt`). By default, not enabled. Requires `--adapter_threeprime` or `--adapter_fiveprime`.
 - `--cut_end` number of nucleotides to be trimmed from 5' or 3' end of reads (equivalent to `-u` in `cutadapt`). Supply positive values for trimming from the 5' end, and negative values for trimming from the 3'end (default `0`, no residues are trimmed). 
 
 **Important:**: This step is perfomed after adapter trimming, and after UMIs have been moved to the read header. Useful for libraries where non-templated nucleotides are part of the read and need trimming (e.g. template-switching, OTTR libraries).
@@ -277,7 +283,7 @@ The pipeline outputs results in a number of folders:
 - `annotation` contains information on the representative transcript per gene used for ribo-eq QC and P-site analyses, as well as bowtie2, STAR indexes and annotation files used by the pipeline
     - `*.longest_cds.transcript_info.tsv` TSV file with a single representative transcript for each gene, with information on CDS start, length and end
     - `bowtie2` and `star` folders with indexes used for aligning reads (if `--save_index` enabled)
-- `preprocessed` contains reads pre-processed according to user settings for UMI extraction and trimming and filtering (if `--save_trimmed` enabled) and the corresponding logs. The `*.filtered.fastq.gz` files are used for downstream alignment steps.
+- `preprocessed` contains reads pre-processed according to user settings for UMI extraction and trimming and filtering (if `--save_trimmed` enabled) and the corresponding logs. The `*.filtered.fastq.gz` files are used for downstream alignment steps. With `--cutadapt_first`, the adapter-trimmed reads are saved as `*.adapter_trimmed.fastq.gz` instead of `*.trimmed.fastq.gz`, and still hold the UMIs in the read sequence.
 - `fastqc` contains FastQC reports of pre-processed reads (`*.filtered.fastq.gz`)
 - `premapped` contains  files from aligning reads to contaminants:
     - `*.bam` BAM format alignments to contaminants

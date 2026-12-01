@@ -155,6 +155,12 @@
                     "description": "The UMI barcode pattern to use if the UMI is on read 1 e.g. 'NNNNNN' indicates that the first 6 nucleotides of the read are from the UMI.",
                     "type": "string"
                 },
+                "cutadapt_first": {
+                    "name": "Trim adapters before UMI extraction",
+                    "description": "Trim adapters and low-quality bases before extracting UMIs, instead of after. Enable for UMIs at the 3' end of the read, or split between both ends, so that the barcode pattern can be anchored to the end of the trimmed read (e.g. '^(?P<umi_1>.{4}).*?(?P<umi_2>.{4})$') instead of matching the adapter sequence. Leave disabled for UMIs at the 5' end only.",
+                    "type": "boolean",
+                    "default": false
+                },
                 "umi_separator": {
                     "name": "UMI Tools barcode separator",
                     "description": "The UMI barcode separator in read name to use for UMI-based deduplication",
@@ -202,6 +208,12 @@
                     "description": "Number of times a read will be adaptor trimmed.",
                     "type": "number",
                     "default": 1
+                },
+                "discard_untrimmed": {
+                    "name": "Discard reads without adapter",
+                    "description": "Discard reads in which no adapter was found. Recommended with 'Trim adapters before UMI extraction' for UMIs at the 3' end of the read: without the adapter, the end of the UMI cannot be located. Requires an adaptor sequence.",
+                    "type": "boolean",
+                    "default": false
                 },
                 "cut_end": {
                     "name": "Cut read end",
