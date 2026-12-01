@@ -129,7 +129,7 @@
         },
         {
             "name": "UMI Settings",
-            "description": "Settings for dealing with UMIs. Note that one of 'Deduplicate based on UMIs' or 'Skip UMI extraction' must be enabled.",
+            "description": "Choose UMI-tools pattern-based extraction or Cutadapt fixed-length end extraction. For Cutadapt, enable 'Deduplicate based on UMIs' and 'Skip UMI-tools extraction', set one or both Cutadapt UMI lengths, and keep trimming enabled. For reads without UMIs, enable 'Skip UMI-tools extraction' and leave UMI deduplication disabled.",
             "advanced" : false,
             "params": {
                 "with_umi": {
@@ -139,25 +139,25 @@
                     "default": false
                 },
                 "skip_umi_extract": {
-                    "name": "Skip UMI extraction",
-                    "description": "Skip the UMI extraction from the read in case the UMIs have been moved to the headers in advance of the pipeline run.",
+                    "name": "Skip UMI-tools extraction",
+                    "description": "Enable when UMIs are already in the read headers, when using the Cutadapt UMI length options, or when reads have no UMIs. This skips UMI-tools extraction; it does not disable Cutadapt UMI extraction or UMI-based deduplication.",
                     "type": "boolean",
                     "default": false
                 },
                 "umi_extract_method": {
                     "name": "Type of UMI pattern",
-                    "description": "UMI pattern to use. Can be either 'string' (default) or 'regex'.",
+                    "description": "UMI-tools extraction method: 'string' (default) or 'regex'. Ignored when UMI-tools extraction is skipped, including Cutadapt fixed-length UMI extraction.",
                     "type": "string",
                     "default": "string"
                 },
                 "umi_pattern": {
                     "name": "UMI Tools barcode pattern",
-                    "description": "The UMI barcode pattern to use if the UMI is on read 1 e.g. 'NNNNNN' indicates that the first 6 nucleotides of the read are from the UMI.",
+                    "description": "The UMI-tools barcode pattern, e.g. 'NNNNNN' extracts the first 6 nucleotides as the UMI. Ignored when UMI-tools extraction is skipped, including Cutadapt fixed-length UMI extraction.",
                     "type": "string"
                 },
                 "cutadapt_first": {
-                    "name": "Trim adapters before UMI extraction",
-                    "description": "Trim adapters and low-quality bases before extracting UMIs, instead of after. Enable for UMIs at the 3' end of the read, or split between both ends, so that the barcode pattern can be anchored to the end of the trimmed read (e.g. '^(?P<umi_1>.{4}).*?(?P<umi_2>.{4})$') instead of matching the adapter sequence. Leave disabled for UMIs at the 5' end only.",
+                    "name": "Trim adapters before UMI-tools extraction",
+                    "description": "Remove adapters before UMI-tools extraction so 3' or split-end UMI patterns can be anchored to the trimmed read end (e.g. '^(?P<umi_1>.{4}).*?(?P<umi_2>.{4})$'). Quality trimming follows UMI extraction to protect barcode boundaries. cut_end and length filtering remain afterward. Leave disabled for 5' UMIs only. Unnecessary for Cutadapt UMI length options, which already use this order.",
                     "type": "boolean",
                     "default": false
                 },
@@ -166,6 +166,18 @@
                     "description": "The UMI barcode separator in read name to use for UMI-based deduplication",
                     "type": "string",
                     "default": "_"
+                },
+                "cutadapt_umi_5p": {
+                    "name": "Cutadapt 5' UMI length",
+                    "description": "Non-negative integer: number of UMI bases to extract from the 5' end after adapter trimming and append to the read ID. Default 0 disables extraction at this end. Enable 'Deduplicate based on UMIs' and 'Skip UMI-tools extraction', and keep trimming enabled. Quality trimming, non-UMI cut_end removal and length filtering follow UMI extraction.",
+                    "type": "number",
+                    "default": 0
+                },
+                "cutadapt_umi_3p": {
+                    "name": "Cutadapt 3' UMI length",
+                    "description": "Non-negative integer: number of UMI bases to extract from the 3' end after adapter trimming. Append after the 5' UMI when both lengths are positive. Default 0 disables extraction at this end. Enable 'Deduplicate based on UMIs' and 'Skip UMI-tools extraction', and keep trimming enabled. Use a known 3' adapter and discard reads without adapter when the UMI boundary would otherwise be uncertain.",
+                    "type": "number",
+                    "default": 0
                 }
             }
         },
@@ -217,7 +229,7 @@
                 },
                 "cut_end": {
                     "name": "Cut read end",
-                    "description": "Number of bases to cut from the end of reads. Positive value for removing from the 5' end or negative value for removing from the 3'end. ",
+                    "description": "Number of additional non-UMI bases to remove after UMI extraction and trimming. Positive values cut from the 5' end; negative values cut from the 3' end. Applied after UMI extraction even with cutadapt_first enabled; a 3 nt 5' UMI followed by cut_end 1 keeps the UMI in the header and removes the next base.",
                     "type": "number",
                     "default": 0
                 },
