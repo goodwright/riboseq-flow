@@ -209,6 +209,12 @@
                     "type": "number",
                     "default": 1
                 },
+                "discard_untrimmed": {
+                    "name": "Discard reads without adapter",
+                    "description": "Discard reads in which no adapter was found. Recommended with 'Trim adapters before UMI extraction' for UMIs at the 3' end of the read: without the adapter, the end of the UMI cannot be located. Requires an adaptor sequence.",
+                    "type": "boolean",
+                    "default": false
+                },
                 "cut_end": {
                     "name": "Cut read end",
                     "description": "Number of bases to cut from the end of reads. Positive value for removing from the 5' end or negative value for removing from the 3'end. ",
