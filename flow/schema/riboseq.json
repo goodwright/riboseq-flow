@@ -138,6 +138,12 @@
                     "type": "boolean",
                     "default": false
                 },
+                "umi_dedup_tool": {
+                    "name": "UMI deduplication tool",
+                    "description": "Tool used to deduplicate genome and transcriptome alignments: 'umitools' (default) or 'umicollapse'. Enable 'Deduplicate based on UMIs' to use this setting. UMI extraction is configured separately.",
+                    "type": "string",
+                    "default": "umitools"
+                },
                 "skip_umi_extract": {
                     "name": "Skip UMI-tools extraction",
                     "description": "Enable when UMIs are already in the read headers, when using the Cutadapt UMI length options, or when reads have no UMIs. This skips UMI-tools extraction; it does not disable Cutadapt UMI extraction or UMI-based deduplication.",
