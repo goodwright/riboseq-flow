@@ -492,6 +492,12 @@
             "process": "IDENTIFY_PSITES"
         },
         {
+            "name": "P-site identification diagnostics (Python backend)",
+            "description": "Original R riboWaltz diagnostic plots generated after Python P-site calculations, with read-filter and offset agreement checks.",
+            "filetype": "pdf",
+            "process": "PLOT_PSITE_QC"
+        },
+        {
             "name": "Genomic P-site tracks",
             "description": "Strand-specific P-site counts at single-nucleotide resolution.",
             "filetype": "bigWig",
