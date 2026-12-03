@@ -334,6 +334,13 @@
                     "type": "string",
                     "default": "ribowaltz"
                 },
+                "psite_implementation": {
+                    "name": "P-site inference implementation",
+                    "description": "Use R riboWaltz (r, default) or a faster Python reimplementation of riboWaltz 1.2.0 (python), retaining the original R diagnostic plots. Speedup depends on the dataset. Select the offset method separately with psite_method.",
+                    "type": "string",
+                    "enum": ["r", "python"],
+                    "default": "r"
+                },
                 "psite_per_sample": {
                     "name": "Run P-site inference in separate tasks",
                     "description": "Run one task per sample and merge the offset and coverage tables.",
@@ -479,10 +486,22 @@
             "process": "IDENTIFY_PSITES"
         },
         {
+            "name": "P-site filtering status",
+            "description": "Filtering outcome, exclusion reason and retained read lengths for each sample, including samples with no P-sites.",
+            "filetype": "tsv",
+            "process": "IDENTIFY_PSITES"
+        },
+        {
             "name": "P-site identification diagnostics",
             "description": "riboWaltz diagnostic plots of P-site offsets, read lengths, metaprofiles and codon usage.",
             "filetype": "pdf",
             "process": "IDENTIFY_PSITES"
+        },
+        {
+            "name": "P-site identification diagnostics (Python backend)",
+            "description": "Original R riboWaltz diagnostic plots generated after Python P-site calculations, with sample-exclusion, offset and percentage agreement checks.",
+            "filetype": "pdf",
+            "process": "PLOT_PSITE_QC"
         },
         {
             "name": "Genomic P-site tracks",
