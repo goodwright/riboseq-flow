@@ -334,6 +334,13 @@
                     "type": "string",
                     "default": "ribowaltz"
                 },
+                "ribowaltz_implementation": {
+                    "name": "riboWaltz implementation",
+                    "description": "Use the established R implementation (r, default), or the Python port of the riboWaltz 1.2.0 calculations followed by the original R diagnostic plots (python). The offset method is selected separately by psite_method.",
+                    "type": "string",
+                    "enum": ["r", "python"],
+                    "default": "r"
+                },
                 "psite_per_sample": {
                     "name": "Run P-site inference in separate tasks",
                     "description": "Run one task per sample and merge the offset and coverage tables.",
