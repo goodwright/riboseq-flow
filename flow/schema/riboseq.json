@@ -493,7 +493,7 @@
         },
         {
             "name": "P-site identification diagnostics (Python backend)",
-            "description": "Original R riboWaltz diagnostic plots generated after Python P-site calculations, with read-filter and offset agreement checks.",
+            "description": "Original R riboWaltz diagnostic plots generated after Python P-site calculations, with sample-exclusion, offset and percentage agreement checks.",
             "filetype": "pdf",
             "process": "PLOT_PSITE_QC"
         },
