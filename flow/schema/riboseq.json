@@ -334,9 +334,9 @@
                     "type": "string",
                     "default": "ribowaltz"
                 },
-                "ribowaltz_implementation": {
-                    "name": "riboWaltz implementation",
-                    "description": "Use the established R implementation (r, default), or the Python port of the riboWaltz 1.2.0 calculations followed by the original R diagnostic plots (python). The offset method is selected separately by psite_method.",
+                "psite_implementation": {
+                    "name": "P-site inference implementation",
+                    "description": "Use R riboWaltz (r, default) or a faster Python reimplementation of riboWaltz 1.2.0 (python), retaining the original R diagnostic plots. Speedup depends on the dataset. Select the offset method separately with psite_method.",
                     "type": "string",
                     "enum": ["r", "python"],
                     "default": "r"
