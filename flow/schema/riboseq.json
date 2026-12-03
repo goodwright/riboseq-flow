@@ -486,6 +486,12 @@
             "process": "IDENTIFY_PSITES"
         },
         {
+            "name": "P-site filtering status",
+            "description": "Filtering outcome, exclusion reason and retained read lengths for each sample, including samples with no P-sites.",
+            "filetype": "tsv",
+            "process": "IDENTIFY_PSITES"
+        },
+        {
             "name": "P-site identification diagnostics",
             "description": "riboWaltz diagnostic plots of P-site offsets, read lengths, metaprofiles and codon usage.",
             "filetype": "pdf",
