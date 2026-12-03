@@ -8,10 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ---
 ## [Unreleased]
 
+---
+## [v1.5.0] - 2026-12-03
+
 ### Added
 
 - `--psite_implementation r|python` to select the established R backend (default) or a faster Python reimplementation of riboWaltz 1.2.0, retaining scientific table formats and downstream inputs. Speedup depends on the dataset.
-- Original riboWaltz diagnostic PDFs for the Python backend, with sample-exclusion and offset-agreement checks. MultiQC and Flow expose the backend, diagnostics and software versions.
+- Original riboWaltz diagnostic PDFs for the Python backend, with sample-exclusion and offset-agreement checks. MultiQC reports the backend and software versions.
 - `--umi_dedup_tool umitools|umicollapse` to select UMI-tools (default) or the nf-core UMICollapse module for genome and transcriptome deduplication, using the existing UMI extraction settings and downstream output formats.
 - `--cutadapt_first` to remove adapters before UMI-tools extraction, with quality trimming after extraction to preserve barcode boundaries. The default preprocessing order is unchanged.
 - `--cutadapt_umi_5p` and `--cutadapt_umi_3p` for fixed-length UMI extraction at either or both read ends using Cutadapt. Adapter removal precedes extraction, followed by quality trimming, end cutting and length filtering. This mode requires `--with_umi --skip_umi_extract`.
@@ -165,6 +168,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - The first main release of **riboseq-flow**.
 
+[Unreleased]: https://github.com/iraiosub/riboseq-flow/compare/v1.5.0...HEAD
+[v1.5.0]: https://github.com/iraiosub/riboseq-flow/releases/tag/v1.5.0
 [v1.4.0]: https://github.com/iraiosub/riboseq-flow/releases/tag/v1.4.0
 [v1.3.0]: https://github.com/iraiosub/riboseq-flow/releases/tag/v1.3.0
 [v1.2.3]: https://github.com/iraiosub/riboseq-flow/releases/tag/v1.2.3
