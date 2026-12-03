@@ -66,6 +66,14 @@ process IDENTIFY_PSITES {
 
         """
 
+        # Bound native threads before R loads its shared libraries. This is a
+        # conservative mitigation for the annotation-stage allocator crash.
+        export OMP_NUM_THREADS=1
+        export OMP_THREAD_LIMIT=1
+        export OPENBLAS_NUM_THREADS=1
+        export MKL_NUM_THREADS=1
+        export R_DATATABLE_NUM_THREADS=1
+
         INPUT=`echo $bam_list | sed 's/ /,/g'`
 
         $python_environment

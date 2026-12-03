@@ -4,6 +4,12 @@
 # Author: Ira Iosub
 # Usage: get_p_sites.R -b $bam_folder -g $gtf -f $fasta -l $length_range
 
+# Apply before loading riboWaltz, including when this script is run directly.
+# The launcher also sets these before R starts (needed for native libraries).
+Sys.setenv(OMP_NUM_THREADS = "1", OMP_THREAD_LIMIT = "1",
+           OPENBLAS_NUM_THREADS = "1", MKL_NUM_THREADS = "1",
+           R_DATATABLE_NUM_THREADS = "1")
+data.table::setDTthreads(1L)
 message("[P-sites] loading riboWaltz; data.table threads=", data.table::getDTthreads())
 suppressPackageStartupMessages(library(riboWaltz))
 # suppressPackageStartupMessages(library(optparse))
