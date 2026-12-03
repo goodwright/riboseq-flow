@@ -8,27 +8,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ---
 ## [Unreleased]
 
+---
+## [v1.5.0] - 2026-12-03
+
 ### Added
 
-- `--psite_implementation r|python` to select the established R backend (default) or a faster Python reimplementation of riboWaltz 1.2.0. Python uses the existing pinned QC image, limits workers to task CPUs and retains the scientific tables and downstream inputs. Speedup depends on the dataset.
-- Original riboWaltz diagnostic PDFs for the Python backend through a separate `PLOT_PSITE_QC` task, requesting one CPU and 6 GB by default. Compact plot inputs avoid rereading BAMs or full P-site tables; sample exclusion, offset values and length percentages are checked against riboWaltz. MultiQC and Flow expose the backend, diagnostics and software versions, including the ported algorithm version and separate R plotting dependencies.
+- `--psite_implementation r|python` to select the established R backend (default) or a faster Python reimplementation of riboWaltz 1.2.0, retaining scientific table formats and downstream inputs. Speedup depends on the dataset.
+- Original riboWaltz diagnostic PDFs for the Python backend, with sample-exclusion and offset-agreement checks. MultiQC reports the backend and software versions.
 - `--umi_dedup_tool umitools|umicollapse` to select UMI-tools (default) or the nf-core UMICollapse module for genome and transcriptome deduplication, using the existing UMI extraction settings and downstream output formats.
 - `--cutadapt_first` to remove adapters before UMI-tools extraction, with quality trimming after extraction to preserve barcode boundaries. The default preprocessing order is unchanged.
 - `--cutadapt_umi_5p` and `--cutadapt_umi_3p` for fixed-length UMI extraction at either or both read ends using Cutadapt. Adapter removal precedes extraction, followed by quality trimming, end cutting and length filtering. This mode requires `--with_umi --skip_umi_extract`.
 - `--discard_untrimmed` to discard reads without a detected adapter.
 - `--bowtie2_index` and `--fai` to reuse a prebuilt contaminants Bowtie2 index and genome FASTA index instead of rebuilding them.
-- Flow schemas for genome preparation and ribo-seq analysis, including prepared-reference inputs, backend options and curated outputs. Existing transcript-info and transcript-FASTA inputs are exposed for reference reuse.
 - Per-sample `psite_filter_status.tsv` outputs and a MultiQC filtering summary recording retained read lengths and exclusion reasons for both P-site implementations.
 - Expanded regression tests for scientific-output parity, filtering outcomes, UMI processing and prepared-reference reuse, with CI coverage for the optional backends.
 
 ### Changed
 
-- Reduced memory use in general ribo-seq QC through streamed BAM reading and disk-backed read selection and counting. The implementation uses the image's existing pysam dependency where supported, retains an R reader fallback, and preserves the reporting calculations and published output formats.
-- Limited native-library and data.table threads to one in R P-site identification and recorded runtime/thread diagnostics. General ribo-seq QC receives the allocated task CPU count.
-- Applied configured CPU, memory and time caps to process resource requests. Increased the `process_high` default memory request from 72 to 144 GB.
-- Changed the default process error strategy from retry/finish to `ignore` and reduced the default `maxRetries` from two to one. Process-specific overrides still apply.
+- Reduced memory use in general ribo-seq QC while preserving reporting calculations and published output formats.
 - Removed redundant BED sorting from deduplication exports. BED records retain coordinate order within each reference; reference order follows the BAM header instead of alphabetical order.
-- Qualified custom Docker Hub container images with `docker.io` for explicit registry resolution, including Singularity runs.
 
 ### Fixed
 
@@ -170,6 +168,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - The first main release of **riboseq-flow**.
 
+[Unreleased]: https://github.com/iraiosub/riboseq-flow/compare/v1.5.0...HEAD
+[v1.5.0]: https://github.com/iraiosub/riboseq-flow/releases/tag/v1.5.0
 [v1.4.0]: https://github.com/iraiosub/riboseq-flow/releases/tag/v1.4.0
 [v1.3.0]: https://github.com/iraiosub/riboseq-flow/releases/tag/v1.3.0
 [v1.2.3]: https://github.com/iraiosub/riboseq-flow/releases/tag/v1.2.3
